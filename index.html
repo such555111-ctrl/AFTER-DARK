@@ -3,21 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#080b12">
-  <title>AFTER DARK</title>
+  <meta name="theme-color" content="#070a12">
+  <title>AFTER DARK — 0.3</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="loading"><div class="brand">AFTER <span>DARK</span></div><p>Загрузка города...</p></div>
   <div id="game"></div>
-  <div id="hud">
-    <header><div class="logo">AFTER <b>DARK</b></div><div class="location">● НОЧНОЙ ГОРОД</div></header>
-    <div class="mission"><small>СВОБОДНОЕ ИССЛЕДОВАНИЕ</small><strong>Добро пожаловать в город</strong></div>
-    <div id="joystick"><div id="stick"></div></div>
-    <div class="hint">Проводи пальцем по экрану, чтобы вращать камеру</div>
-    <button id="action">ВЗАИМОДЕЙСТВИЕ</button>
-    <div id="toast"></div>
+
+  <div id="rotate-screen">
+    <div class="rotate-card">
+      <div class="rotate-icon">↻</div>
+      <strong>ПОВЕРНИ ТЕЛЕФОН</strong>
+      <span>AFTER DARK лучше играть горизонтально</span>
+    </div>
   </div>
+
+  <div id="loading">
+    <div class="brand">AFTER <span>DARK</span></div>
+    <p>ЗАГРУЗКА НОЧНОГО ГОРОДА</p>
+    <div class="load-line"><i></i></div>
+  </div>
+
+  <div id="hud">
+    <header class="topbar">
+      <div class="brand-small">AFTER <b>DARK</b><small>0.4 PRE-ALPHA</small></div>
+      <div class="top-center"><span class="live-dot"></span> НОЧНОЙ ГОРОД <i>•</i> 23:48</div>
+      <div class="wallet"><span>БАЛАНС</span><strong>$ 1 250</strong></div>
+    </header>
+
+    <section class="mission">
+      <small>СВОБОДНОЕ ИССЛЕДОВАНИЕ</small>
+      <strong id="mission-title">Первый вечер</strong>
+      <span id="mission-desc">Познакомься с кем-нибудь в центре</span>
+    </section>
+
+    <div class="minimap">
+      <div class="map-title">РАЙОН <b>ЦЕНТР</b></div>
+      <div class="map-grid">
+        <i class="map-road road-a"></i><i class="map-road road-b"></i>
+        <i class="map-road road-c"></i><i class="map-road road-d"></i>
+        <i class="map-player"></i>
+      </div>
+      <div class="map-foot"><span>●</span> ТВОЁ МЕСТОПОЛОЖЕНИЕ</div>
+    </div>
+
+    <div id="joystick" aria-label="Движение"><div id="stick"></div></div>
+    <div class="control-label">ДВИЖЕНИЕ</div>
+    <div class="camera-hint">СВАЙП — ПОВОРОТ КАМЕРЫ</div>
+
+    <div class="right-controls">
+      <button class="round-btn" id="phone" aria-label="Телефон"><span>▣</span><small>ТЕЛЕФОН</small></button>
+      <button class="round-btn" id="jump" aria-label="Прыжок"><span>↟</span><small>ПРЫЖОК</small></button>
+      <button class="round-btn run-btn" id="run" aria-label="Бег"><span>»</span><small>БЕГ</small></button>
+      <button class="action-btn" id="action"><span>✦</span> ВЗАИМОДЕЙСТВИЕ</button>
+    </div>
+
+    <div id="phone-panel" class="glass-panel">
+      <button class="close-panel" id="close-phone">×</button>
+      <div class="panel-kicker">AFTER DARK MOBILE</div>
+      <h2>Смартфон</h2>
+      <div class="phone-grid">
+        <button data-message="Контакты появятся в следующих обновлениях."><b>♙</b><span>Контакты</span></button>
+        <button data-message="Карта города будет расширена в следующем обновлении."><b>⌖</b><span>Карта</span></button>
+        <button data-message="Сообщений пока нет."><b>✉</b><span>Сообщения</span></button>
+        <button data-message="Настройки персонажа скоро появятся."><b>⚙</b><span>Настройки</span></button>
+      </div>
+    </div>
+
+    <div id="nearby" class="nearby">РЯДОМ ЕСТЬ ПЕРСОНАЖ</div>
+    <div id="dialog-panel" class="glass-panel dialog-panel">
+      <button class="close-panel" id="close-dialog">×</button>
+      <div class="panel-kicker">ЗНАКОМСТВО</div>
+      <h2 id="npc-name">Мия</h2>
+      <p id="npc-line" class="npc-line">Привет. Хорошая ночь, правда?</p>
+      <div class="relationship"><span>СИМПАТИЯ</span><strong id="affinity">0</strong></div>
+      <div class="dialog-actions">
+        <button data-talk="hello">Поздороваться</button>
+        <button data-talk="flirt">Немного пофлиртовать</button>
+        <button data-talk="invite">Предложить встречу</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+    <div class="location-tag" id="location-tag">ЦЕНТР ГОРОДА</div>
+  </div>
+
   <script type="module" src="game.js"></script>
 </body>
 </html>
