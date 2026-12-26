@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: after-dark-private
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_TELEGRAM_ID
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
