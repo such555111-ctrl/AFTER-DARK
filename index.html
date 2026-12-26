@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#070a12">
-  <title>AFTER DARK — 0.3</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AFTER DARK">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>AFTER DARK — 0.5</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,8 +32,9 @@
 
   <div id="hud">
     <header class="topbar">
-      <div class="brand-small">AFTER <b>DARK</b><small>0.4 PRE-ALPHA</small></div>
+      <div class="brand-small">AFTER <b>DARK</b><small>0.5 PRE-ALPHA</small></div>
       <div class="top-center"><span class="live-dot"></span> НОЧНОЙ ГОРОД <i>•</i> 23:48</div>
+      <button id="fullscreen-button" class="fullscreen-button" aria-label="Полноэкранный режим">⛶ <span>ЭКРАН</span></button>
       <div class="wallet"><span>БАЛАНС</span><strong>$ 1 250</strong></div>
     </header>
 
@@ -63,12 +70,17 @@
       <div class="panel-kicker">AFTER DARK MOBILE</div>
       <h2>Смартфон</h2>
       <div class="phone-grid">
-        <button data-message="Контакты появятся в следующих обновлениях."><b>♙</b><span>Контакты</span></button>
+        <button data-page="contacts-page"><b>♙</b><span>Контакты</span></button>
         <button data-message="Карта города будет расширена в следующем обновлении."><b>⌖</b><span>Карта</span></button>
-        <button data-message="Сообщений пока нет."><b>✉</b><span>Сообщения</span></button>
+        <button data-page="messages-page"><b>✉</b><span>Сообщения</span></button>
         <button data-message="Настройки персонажа скоро появятся."><b>⚙</b><span>Настройки</span></button>
       </div>
+      <div id="phone-home" class="phone-page active"></div>
+      <div id="contacts-page" class="phone-page"><h3>Контакты</h3><div id="contacts-list"></div><button data-back-phone>Назад</button></div>
+      <div id="messages-page" class="phone-page"><h3>Сообщения</h3><div id="messages-list"></div><button data-back-phone>Назад</button></div>
+      <button id="outfit-toggle" class="outfit-toggle">Сменить куртку</button>
     </div>
+    <div id="meeting-panel" class="glass-panel meeting-panel"><button class="close-panel" id="close-meeting">×</button><div class="panel-kicker">ПЛАНЫ НА ВЕЧЕР</div><h2>Встреча с <span id="meeting-who">Мией</span></h2><p class="npc-line">Выбери место. Организация встречи стоит $50.</p><div class="dialog-actions"><button data-meet="NEON CLUB">Встретиться в NEON CLUB</button><button data-meet="HOTEL 24 — лобби">Встретиться в HOTEL 24</button><button data-meet="Центральная площадь">Прогуляться по площади</button></div></div>
 
     <div id="nearby" class="nearby">РЯДОМ ЕСТЬ ПЕРСОНАЖ</div>
     <div id="dialog-panel" class="glass-panel dialog-panel">
@@ -85,8 +97,30 @@
     </div>
     <div id="toast"></div>
     <div class="location-tag" id="location-tag">ЦЕНТР ГОРОДА</div>
+
+    <div id="install-panel" class="glass-panel install-panel" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <button class="close-panel" id="close-install" aria-label="Закрыть">×</button>
+      <div class="panel-kicker">AFTER DARK · IMMERSIVE MODE</div>
+      <h2 id="install-title">Играть без браузерных панелей</h2>
+      <p class="install-copy" id="install-copy">Добавь игру на экран «Домой», чтобы запускать её отдельным окном.</p>
+      <ol class="install-steps" id="install-steps">
+        <li>Открой эту страницу в Safari.</li>
+        <li>Нажми кнопку «Поделиться».</li>
+        <li>Выбери «На экран Домой» и нажми «Добавить».</li>
+        <li>Запускай AFTER DARK с новой иконки.</li>
+      </ol>
+      <button id="install-action" class="install-action">ПОНЯТНО</button>
+    </div>
   </div>
 
+  <script>
+    // Register the offline app shell. The game still needs internet for Three.js on first load.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
   <script type="module" src="game.js"></script>
 </body>
 </html>

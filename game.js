@@ -163,7 +163,9 @@ player.position.set(0,0,3);
 const npcData = [
   {name:'Мия', line:'Привет. Хорошая ночь, правда?', x:3.2, z:-3.8, outfit:0x7d315d, hair:0x241522, affinity:0},
   {name:'Виктория', line:'Вечер только начинается. Ты здесь впервые?', x:-7.2, z:4.5, outfit:0x263e68, hair:0x9a6030, affinity:0},
-  {name:'Кира', line:'Здесь всегда столько огней. Люблю этот район.', x:8.5, z:12.5, outfit:0x345348, hair:0x401c20, affinity:0}
+  {name:'Кира', line:'Здесь всегда столько огней. Люблю этот район.', x:8.5, z:12.5, outfit:0x345348, hair:0x401c20, affinity:0},
+  {name:'Алиса', line:'Музыка из клуба слышна на всю улицу.', x:-14, z:-2, outfit:0x76513b, hair:0x241522, affinity:0},
+  {name:'Эмма', line:'Я часто гуляю здесь после работы.', x:17, z:-15, outfit:0x5b426f, hair:0x9a6030, affinity:0}
 ];
 const npcs=[];
 function makeNpc(data,index){
@@ -222,12 +224,17 @@ for(const portal of portals){
  ring.position.set(portal.x,1.25,portal.z);scene.add(ring);
  const beacon=new THREE.PointLight(portal.name==='NEON CLUB'?0xff4eaa:0x62d8ff,.8,8);beacon.position.set(portal.x,2,portal.z);scene.add(beacon);portal.ring=ring;
 }
+// Animated club spotlights and a glowing dance floor.
+const clubLights=[];
+for(const color of [0xff3f9c,0x55cfff,0x9b75ff]){const l=new THREE.PointLight(color,2.4,18);l.position.set(0,4,0);interiors[0].group.add(l);clubLights.push(l);}
+for(let i=0;i<8;i++){const c=[0x351b42,0x172b45,0x3c1b35][i%3];addBox(1.8,.08,1.8,mat(c,.5,{emissive:c,emissiveIntensity:.7}),-5.4+(i%4)*3.6,.04,1.2+Math.floor(i/4)*2.5,interiors[0].group);}
 let currentInterior=null;
 const saved=(()=>{try{return JSON.parse(localStorage.getItem('afterDarkSave')||'{}')}catch{return {}}})();
 let cash=Number.isFinite(saved.cash)?saved.cash:1250;
+let messages=Array.isArray(saved.messages)?saved.messages:[];
 let visitedClub=!!saved.visitedClub,visitedHotel=!!saved.visitedHotel;
 if(Array.isArray(saved.affinities)) npcs.forEach((n,i)=>n.affinity=Math.max(0,Math.min(100,Number(saved.affinities[i])||0)));
-function saveGame(){try{localStorage.setItem('afterDarkSave',JSON.stringify({cash,visitedClub,visitedHotel,affinities:npcs.map(n=>n.affinity)}));}catch{}}
+function saveGame(){try{localStorage.setItem('afterDarkSave',JSON.stringify({cash,visitedClub,visitedHotel,affinities:npcs.map(n=>n.affinity),messages}));}catch{}}
 function updateMission(){
  const title=document.querySelector('#mission-title'),desc=document.querySelector('#mission-desc');
  if(!visitedClub){title.textContent='Ночная жизнь';desc.textContent='Найди вход в NEON CLUB';}
@@ -285,16 +292,8 @@ document.querySelectorAll('.dialog-actions button').forEach(button=>{
    activeNpc.affinity=Math.min(100,activeNpc.affinity+7);
    activeNpc.line='Ха, умеешь делать комплименты. Может, ещё поговорим?';
   }else{
-   if(activeNpc.affinity>=10){
-    activeNpc.line='Давай сначала немного узнаем друг друга. Напиши мне позже.';
-    if(cash>=50){
-     cash-=50;activeNpc.line='Мне приятно, что ты предложил встретиться. Давай продолжим общение здесь.';
-     toast('Вы договорились о встрече · потрачено $50');
-     updateMission();saveGame();
-    }else{activeNpc.line='Сейчас у тебя недостаточно денег для этой встречи.';toast('Нужно $50 для встречи');}
-   }else{
-    activeNpc.line='Мы только познакомились. Давай не будем торопиться.';
-   }
+   if(activeNpc.affinity>=10){dialogPanel.classList.remove('open');document.querySelector('#meeting-panel').classList.add('open');document.querySelector('#meeting-who').textContent=activeNpc.name;activeNpc.line='Звучит неплохо. Выбери место для нашей встречи.';}
+   else{activeNpc.line='Мы только познакомились. Давай сначала немного пообщаемся.';}
   }
   affinityText.textContent=activeNpc.affinity;
   npcLine.textContent=activeNpc.line;saveGame();
@@ -334,6 +333,73 @@ function toast(message){
  const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1900);
 }
+
+// 0.6 immersive display and iPhone Add to Home Screen helper.
+const installPanel = document.querySelector('#install-panel');
+const fullscreenButton = document.querySelector('#fullscreen-button');
+const closeInstall = document.querySelector('#close-install');
+const installAction = document.querySelector('#install-action');
+const isStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+
+function showInstallHelp() {
+  const title = document.querySelector('#install-title');
+  const copy = document.querySelector('#install-copy');
+  const steps = document.querySelector('#install-steps');
+  if (isStandalone()) {
+    title.textContent = 'Полноэкранный режим включён';
+    copy.textContent = 'Игра уже запущена как отдельное приложение. Браузерные панели скрыты.';
+    steps.innerHTML = '<li>Нажми «Продолжить», чтобы вернуться в игру.</li>';
+    installAction.textContent = 'ПРОДОЛЖИТЬ';
+  } else if (window.matchMedia('(display-mode: fullscreen)').matches || document.fullscreenElement) {
+    title.textContent = 'Полноэкранный режим';
+    copy.textContent = 'Чтобы выйти из полноэкранного режима, используй системный жест или клавишу Esc.';
+    steps.innerHTML = '<li>На iPhone Safari надёжнее всего запускать игру с иконки на экране «Домой».</li>';
+    installAction.textContent = 'ПОНЯТНО';
+  } else {
+    title.textContent = 'Играть без браузерных панелей';
+    copy.textContent = 'На iPhone Safari обычная страница не может надёжно скрыть все панели. Добавь игру на экран «Домой» и запускай её отдельным приложением.';
+    steps.innerHTML = '<li>Открой эту страницу в Safari.</li><li>Нажми «Поделиться» (квадрат со стрелкой вверх).</li><li>Прокрути меню и выбери «На экран Домой».</li><li>Нажми «Добавить», затем запускай игру с новой иконки.</li>';
+    installAction.textContent = 'ПОНЯТНО';
+  }
+  installPanel.classList.add('open');
+}
+fullscreenButton.addEventListener('click', async () => {
+  if (isStandalone()) {
+    toast('Режим приложения активен · панели браузера скрыты');
+    return;
+  }
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+      try { await screen.orientation?.lock?.('landscape'); } catch {}
+    } else {
+      showInstallHelp();
+      return;
+    }
+  } catch {
+    showInstallHelp();
+    return;
+  }
+});
+closeInstall.addEventListener('click', () => installPanel.classList.remove('open'));
+installAction.addEventListener('click', () => installPanel.classList.remove('open'));
+window.addEventListener('beforeinstallprompt', event => {
+  // Keep the native install prompt available on supported Chromium browsers.
+  event.preventDefault();
+  window.afterDarkInstallPrompt = event;
+  document.querySelector('#install-copy').textContent = 'Можно установить игру как приложение. Нажми «УСТАНОВИТЬ», чтобы продолжить.';
+  installAction.textContent = 'УСТАНОВИТЬ';
+  installAction.onclick = async () => {
+    installPanel.classList.remove('open');
+    await window.afterDarkInstallPrompt.prompt();
+    window.afterDarkInstallPrompt = null;
+  };
+});
+window.addEventListener('appinstalled', () => toast('AFTER DARK установлена'));
 document.querySelector('#action').addEventListener('click',()=>{
  if(nearbyPortal()){usePortal();return;}
  const npc=nearestNpc();
@@ -349,7 +415,15 @@ document.querySelector('#jump').addEventListener('click',()=>{
 const phonePanel=document.querySelector('#phone-panel');
 document.querySelector('#phone').addEventListener('click',()=>phonePanel.classList.add('open'));
 document.querySelector('#close-phone').addEventListener('click',()=>phonePanel.classList.remove('open'));
-document.querySelectorAll('.phone-grid button').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.message)));
+let alternateOutfit=false;document.querySelector('#outfit-toggle').addEventListener('click',()=>{alternateOutfit=!alternateOutfit;jacket.color.setHex(alternateOutfit?0x54284d:0x233d58);toast(alternateOutfit?'Новый образ выбран':'Исходный образ');});
+function renderContacts(){const el=document.querySelector('#contacts-list');el.innerHTML='';npcs.forEach(n=>{const b=document.createElement('button');b.className='contact-row';b.innerHTML=`<b>${n.name}</b><span>Симпатия: ${n.affinity}/100</span>`;b.addEventListener('click',()=>{phonePanel.classList.remove('open');openNpc(n);});el.appendChild(b);});}
+function renderMessages(){const el=document.querySelector('#messages-list');el.innerHTML='';if(!messages.length){el.textContent='Пока нет сообщений. Познакомься с кем-нибудь в городе.';return;}messages.slice().reverse().forEach(m=>{const row=document.createElement('div');row.className='message-row';row.textContent=`${m.name}: ${m.text}`;el.appendChild(row);});}
+document.querySelectorAll('.phone-grid button').forEach(b=>b.addEventListener('click',()=>{const page=b.dataset.page;if(page){document.querySelector('.phone-grid').style.display='none';document.querySelectorAll('.phone-page').forEach(x=>x.classList.remove('active'));document.querySelector(`#${page}`).classList.add('active');if(page==='contacts-page')renderContacts();if(page==='messages-page')renderMessages();}else toast(b.dataset.message||'');}));
+document.querySelectorAll('[data-back-phone]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.phone-page').forEach(x=>x.classList.remove('active'));document.querySelector('#phone-home').classList.add('active');document.querySelector('.phone-grid').style.display='grid';}));
+function finishMeeting(place){if(!activeNpc)return;if(cash<50){toast('Для встречи нужно $50');return;}cash-=50;messages.push({name:activeNpc.name,text:`Договорились встретиться: ${place}.`});activeNpc.line=`Отлично! Увидимся в месте «${place}».`;activeNpc.affinity=Math.min(100,activeNpc.affinity+5);affinityText.textContent=activeNpc.affinity;npcLine.textContent=activeNpc.line;document.querySelector('#meeting-panel').classList.remove('open');dialogPanel.classList.remove('open');updateMission();saveGame();toast('Встреча назначена · −$50');}
+document.querySelectorAll('[data-meet]').forEach(b=>b.addEventListener('click',()=>finishMeeting(b.dataset.meet)));
+document.querySelector('#close-meeting').addEventListener('click',()=>document.querySelector('#meeting-panel').classList.remove('open'));
+
 
 const clock=new THREE.Clock();
 function animate(){
@@ -372,6 +446,9 @@ function animate(){
  else nearbyLabel.textContent=nearby?`РЯДОМ: ${nearby.name}`:'РЯДОМ ЕСТЬ ПЕРСОНАЖ';
  actionButton.innerHTML=portalNear?'<span>↗</span> ВОЙТИ / ВЫЙТИ':nearby?'<span>✦</span> ПОЗНАКОМИТЬСЯ':'<span>✦</span> ВЗАИМОДЕЙСТВИЕ';
  for(const portal of portals) portal.ring.rotation.z=clock.elapsedTime*.55;
+ clubLights.forEach((l,i)=>{l.position.x=Math.sin(clock.elapsedTime*1.3+i*2)*5;l.position.z=Math.cos(clock.elapsedTime*1.1+i*2)*4;l.intensity=1.8+Math.sin(clock.elapsedTime*3+i)*.7;});
+ const mapDot=document.querySelector('.map-player');mapDot.style.left=`${THREE.MathUtils.clamp(55+player.position.x*.48,3,106)}px`;mapDot.style.top=`${THREE.MathUtils.clamp(25+player.position.z*.24,3,48)}px`;
+ const gameMinutes=Math.floor(clock.elapsedTime/8)%60;document.querySelector('.top-center').innerHTML=`<span class="live-dot"></span> НОЧНОЙ ГОРОД <i>•</i> 23:${String(gameMinutes).padStart(2,'0')}`;
  document.querySelector('#location-tag').classList.toggle('visible',!!currentInterior);
 
  if(moving){
